@@ -1,6 +1,9 @@
-# Despliegue completo: PostgreSQL + migraciones + app Next.js + Caddy (HTTPS automático).
+# Despliegue completo: PostgreSQL + migraciones + app Next.js + publicación HTTPS.
 #   cp .env.production.example .env   # y complete los valores
 #   docker compose up -d --build
+# La publicación se elige con COMPOSE_PROFILES en .env:
+#   app,tunnel → Cloudflare Tunnel (equipo detrás de NAT, sin abrir puertos; p. ej. una laptop)
+#   app,caddy  → Caddy con Let's Encrypt (VPS con IP pública y puertos 80/443)
 # Desarrollo local (solo la base): docker compose up -d db
 
 services:
@@ -71,7 +74,20 @@ services:
       - caddy_config:/config
     depends_on:
       - app
-    profiles: ["app"]
+    profiles: ["caddy"]
+
+  # Cloudflare Tunnel: conexión saliente hacia Cloudflare, que sirve el dominio con HTTPS.
+  # En el panel de Cloudflare, el "Public hostname" del túnel debe apuntar a http://app:3000
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: ["tunnel", "--no-autoupdate", "run"]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:-}
+    depends_on:
+      app:
+        condition: service_healthy
+    profiles: ["tunnel"]
 
 volumes:
   pgdata:

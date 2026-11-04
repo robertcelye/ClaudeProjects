@@ -15,7 +15,7 @@ npm run setup             # aplica migraciones y carga datos de demostración
 npm run dev               # http://localhost:3000
 ```
 
-**Producción:** consulte [DEPLOY.md](DEPLOY.md). Ahí está el despliegue en un VPS con Docker Compose (PostgreSQL, migraciones automáticas y HTTPS con Caddy), respaldos y la configuración de WhatsApp.
+**Producción:** consulte [DEPLOY.md](DEPLOY.md). Explica el despliegue con Docker Compose (PostgreSQL y migraciones automáticas), publicado con **Cloudflare Tunnel** desde una laptop/PC o con **Caddy** en un VPS, además de los respaldos y la configuración de WhatsApp.
 
 Usuarios de prueba (semilla):
 
