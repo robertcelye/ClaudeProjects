@@ -25,7 +25,11 @@ Usuarios de prueba (semilla):
 | Ventas | ventas@produccionesgallardo.com | Ventas123! |
 | Logística | logistica@produccionesgallardo.com | Logistica123! |
 
-Otros comandos: `npm test` (pruebas unitarias), `npm run lint`, `npm run typecheck`, `npm run build`, `npm run db:migrate` (crear una migración tras cambiar `prisma/schema.prisma`). La semilla se niega a borrar una base que ya tiene solicitudes, salvo con `SEED_FORCE=1`.
+Otros comandos: `npm test` (unitarias + arquitectura), `npm run test:integration` (PostgreSQL), `npm run test:e2e` (Playwright), `npm run test:coverage`, `npm run check` (lint + tipos + pruebas), `npm run build`, `npm run db:migrate` (crear una migración tras cambiar `prisma/schema.prisma`). La semilla se niega a borrar una base que ya tiene solicitudes, salvo con `SEED_FORCE=1`.
+
+## Arquitectura
+
+Monolito **MVC**: `app/` (router) → `views/` (Vista) · `actions/` (adaptadores) → `controllers/` (Controlador) → `services/` → `models/domain` + `models/repositories` (Modelo) → `lib/`. Las capas, la regla de dependencias (verificada por `tests/architecture`) y la estrategia de pruebas (unitarias, integración con PostgreSQL, E2E con Playwright y CI) están en **[ARCHITECTURE.md](ARCHITECTURE.md)**.
 
 ## Mapa de vistas
 
@@ -46,7 +50,7 @@ Otros comandos: `npm test` (pruebas unitarias), `npm run lint`, `npm run typeche
 
 **Flujo de un lead.** El formulario crea la solicitud (ticket `PG-AAMM-XXXX`) y responde de inmediato. En segundo plano (`after()`): se dispara el webhook externo opcional (n8n/Make/Zapier), se envía la plantilla de WhatsApp de apertura si está configurada y el agente IA escribe el primer mensaje → la solicitud pasa a **IA Respondido**.
 
-**Agente IA** (`src/lib/agent.ts`). Usa Claude con el prompt, las preguntas de calificación y los enlaces editables en la Vista 10. Recibe el contexto de la solicitud y los horarios libres, y dispone de dos herramientas:
+**Agente IA** (`src/services/agent.service.ts`, prompt en `src/models/domain/agent-prompt.ts`). Usa Claude con el prompt, las preguntas de calificación y los enlaces editables en la Vista 10. Recibe el contexto de la solicitud y los horarios libres, y dispone de dos herramientas:
 
 - `agendar_reunion`: crea la cita (solo en un horario libre real) → **Cita Agendada**.
 - `transferir_a_asesor`: pausa la IA y, si el cliente está calificado, envía una alerta a los números de notificación.
@@ -55,7 +59,7 @@ Sin `ANTHROPIC_API_KEY`, responde con plantillas de respaldo para que el flujo s
 
 **WhatsApp.** Registre en Meta el webhook `https://SU-DOMINIO/api/whatsapp/webhook` con `WHATSAPP_VERIFY_TOKEN`. Los mensajes entrantes se asocian al cliente por número y continúan la conversación. Fuera de la ventana de 24 h, Meta exige una plantilla aprobada (`WHATSAPP_TEMPLATE_NAME`) para el primer contacto. Sin credenciales, todo queda registrado en el log como «simulado».
 
-**Validador de disponibilidad** (`src/lib/availability.ts`). Al confirmar una solicitud se calcula su bloqueo logístico:
+**Validador de disponibilidad** (`src/models/domain/availability.ts`, orquestado por `crmController` y `logisticsService`). Al confirmar una solicitud se calcula su bloqueo logístico:
 
 ```
 [montaje − horas de traslado]  →  evento  →  [fin + desmontaje + horas de traslado]

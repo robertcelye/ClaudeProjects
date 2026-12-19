@@ -1,9 +1,9 @@
 // Datos iniciales: usuarios, inventario propio, reglas de traslado, marcas y solicitudes de ejemplo.
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
-import { computeBlock } from "../src/lib/availability";
+import { computeBlock } from "../src/models/domain/availability";
 import { addDays, addHours, dayKey, parseLocal } from "../src/lib/dates";
-import { SETTING_DEFAULTS } from "../src/lib/settings";
+import { SETTING_DEFAULTS } from "../src/models/domain/settings";
 
 const prisma = new PrismaClient();
 

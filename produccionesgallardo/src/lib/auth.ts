@@ -2,7 +2,7 @@ import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import { can, type Permission, type Role } from "./constants";
+import { can, type Permission, type Role } from "@/models/domain/constants";
 
 export const SESSION_COOKIE = "pg_session";
 const MAX_AGE = 60 * 60 * 12; // 12 h

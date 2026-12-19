@@ -9,3 +9,9 @@ Dockerfile
 docker-compose.yml
 backups
 coverage
+tests
+playwright-report
+test-results
+vitest.integration.config.mts
+playwright.config.ts
+vitest.config.mts

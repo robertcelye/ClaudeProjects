@@ -1,0 +1,87 @@
+name: Producciones Gallardo · CI
+
+on:
+  push:
+    paths: ["produccionesgallardo/**", ".github/workflows/produccionesgallardo-ci.yml"]
+  pull_request:
+    paths: ["produccionesgallardo/**", ".github/workflows/produccionesgallardo-ci.yml"]
+
+defaults:
+  run:
+    working-directory: produccionesgallardo
+
+env:
+  AUTH_SECRET: ci-secret-solo-para-pruebas-0123456789abcdef
+  DATABASE_URL: postgresql://gallardo:gallardo@localhost:5432/gallardo?schema=public
+  TEST_DATABASE_URL: postgresql://gallardo:gallardo@localhost:5432/gallardo_test?schema=public
+  E2E_DATABASE_URL: postgresql://gallardo:gallardo@localhost:5432/gallardo_e2e?schema=public
+
+jobs:
+  calidad:
+    name: Lint · tipos · unitarias · arquitectura
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: produccionesgallardo/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:coverage
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cobertura
+          path: produccionesgallardo/coverage
+          retention-days: 7
+
+  integracion-e2e:
+    name: Integración (PostgreSQL) · build · E2E
+    runs-on: ubuntu-latest
+    needs: calidad
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: gallardo
+          POSTGRES_PASSWORD: gallardo
+          POSTGRES_DB: gallardo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U gallardo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: produccionesgallardo/package-lock.json
+      - run: npm ci
+      - name: Crear bases de prueba
+        run: |
+          PGPASSWORD=gallardo psql -h localhost -U gallardo -d gallardo -c "CREATE DATABASE gallardo_test;"
+          PGPASSWORD=gallardo psql -h localhost -U gallardo -d gallardo -c "CREATE DATABASE gallardo_e2e;"
+      - name: Pruebas de integración
+        run: npm run test:integration
+      - name: Sembrar base E2E
+        env:
+          DATABASE_URL: ${{ env.E2E_DATABASE_URL }}
+        run: npx prisma migrate deploy && npx prisma db seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Pruebas E2E
+        run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            produccionesgallardo/playwright-report
+            produccionesgallardo/test-results
+          retention-days: 7

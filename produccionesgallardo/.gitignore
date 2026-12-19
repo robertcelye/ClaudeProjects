@@ -48,3 +48,5 @@ prisma/*.db-journal
 
 # respaldos
 backups/
+test-results/
+playwright-report/
