@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { CATEGORIES, LOCATION_TYPES, STATUSES, type Category } from "@/lib/constants";
+import { Printer } from "lucide-react";
 import {
   addNote,
   changeStatus,
@@ -109,7 +110,7 @@ export function Conversation({ id, messages, aiActive, waHref, canSimulate }: { 
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className={`chip ${aiActive ? "bg-indigo-100 text-indigo-700" : "bg-slate-200 text-slate-600"}`}>{aiActive ? "🤖 IA activa" : "👤 Atención humana"}</span>
+        <span className={`chip ${aiActive ? "bg-indigo-100 text-indigo-700" : "bg-slate-200 text-slate-600"}`}>{aiActive ? "IA activa" : "Atención humana"}</span>
         <button disabled={pending} onClick={() => run(() => setAiActive(id, !aiActive))} className="text-xs font-semibold text-amber-700 hover:underline">
           {aiActive ? "Pausar IA y tomar conversación" : "Reactivar asistente IA"}
         </button>
@@ -250,7 +251,7 @@ export function QuoteBuilder({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-xs text-slate-500 uppercase">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               <th className="py-2 pr-2" />
               <th className="py-2 pr-2">Ítem</th>
               <th className="py-2 pr-2">Cant.</th>
@@ -280,9 +281,9 @@ export function QuoteBuilder({
             })}
           </tbody>
           <tfoot className="text-right">
-            <tr><td colSpan={5} className="pt-3 text-slate-500">Subtotal</td><td className="pt-3 font-medium">{money(total)}</td></tr>
-            <tr><td colSpan={5} className="text-slate-500">IVA 15 %</td><td>{money(total * 0.15)}</td></tr>
-            <tr><td colSpan={5} className="font-bold">Total</td><td className="text-lg font-black whitespace-nowrap text-emerald-700">{money(total * 1.15)}</td></tr>
+            <tr><td colSpan={5} className="pt-3 text-slate-500">Subtotal</td><td className="pt-3 pl-4 font-medium">{money(total)}</td></tr>
+            <tr><td colSpan={5} className="text-slate-500">IVA 15 %</td><td className="pl-4">{money(total * 0.15)}</td></tr>
+            <tr><td colSpan={5} className="font-bold">Total</td><td className="pl-4 font-display text-lg font-bold whitespace-nowrap text-emerald-700">{money(total * 1.15)}</td></tr>
           </tfoot>
         </table>
       </div>
@@ -296,7 +297,7 @@ export function QuoteBuilder({
             <button disabled={pending || !selected.length} onClick={() => run(() => saveQuote(id, payload(), notes))} className="btn-dark">Guardar presupuesto</button>
             <button disabled={pending || !selected.length} onClick={() => run(async () => { const r = await saveQuote(id, payload(), notes); return r.ok ? sendQuote(id, true) : r; })} className="btn bg-[#25D366] text-white hover:bg-[#1fb957]">Guardar y enviar por WhatsApp</button>
             <button disabled={pending || !selected.length} onClick={() => run(async () => { const r = await saveQuote(id, payload(), notes); return r.ok ? sendQuote(id, false) : r; })} className="btn-ghost">Marcar como enviada</button>
-            <a href={`/admin/solicitudes/${id}/cotizacion`} target="_blank" className="btn-ghost">🖨️ Imprimir / PDF</a>
+            <a href={`/admin/solicitudes/${id}/cotizacion`} target="_blank" className="btn-ghost"><Printer className="h-4 w-4" /> Imprimir / PDF</a>
           </div>
         </>
       )}

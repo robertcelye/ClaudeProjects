@@ -23,9 +23,9 @@ export function CoverageMap({ points }: { points: Point[] }) {
       {/* Contorno aproximado de la provincia */}
       <path
         d="M10 40 L120 10 L260 30 L400 60 L410 170 L380 300 L300 345 L170 340 L90 290 L40 210 L0 120 Z"
-        fill="#ffffff08"
-        stroke="#ffffff22"
-        strokeDasharray="4 6"
+        fill="#ffffff06"
+        stroke="#ffffff1f"
+        strokeDasharray="3 6"
       />
       <text x="395" y="335" textAnchor="end" className="fill-white/25 text-[11px] font-semibold tracking-[0.3em]">EL ORO</text>
       <text x="-10" y="20" className="fill-sky-300/40 text-[10px] italic">Océano Pacífico</text>
@@ -42,7 +42,8 @@ export function CoverageMap({ points }: { points: Point[] }) {
           <g key={p.canton} className="group cursor-default">
             <title>{`${p.canton}: ${isHq ? "base de operaciones" : `+${p.extraHours} h de traslado`}`}</title>
             {isHq && <circle cx={x} cy={y} r="34" fill="url(#glow)" className="animate-pulse" />}
-            <circle cx={x} cy={y} r={isHq ? 8 : 5} fill={isHq ? "#f5b301" : "#ffd76a"} stroke="#07070a" strokeWidth="2" />
+            {!isHq && <circle cx={x} cy={y} r="10" fill="#f5b301" fillOpacity="0" className="transition group-hover:[fill-opacity:0.2]" />}
+            <circle cx={x} cy={y} r={isHq ? 8 : 4.5} fill={isHq ? "#f5b301" : "#0c0c11"} stroke={isHq ? "#07070a" : "#ffd76a"} strokeWidth="2" />
             <text x={x + 9} y={y + 4} className={`${isHq ? "fill-white text-[13px] font-bold" : "fill-white/70 text-[11px]"} transition group-hover:fill-gold-300`}>
               {p.canton}
             </text>

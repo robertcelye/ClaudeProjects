@@ -49,7 +49,7 @@ export function UsersManager({ users, meId }: { users: UserRow[]; meId: string }
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-xs text-slate-500 uppercase">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               <th className="py-2">Nombre</th><th className="py-2">Correo</th><th className="py-2">Rol</th><th className="py-2">Estado</th><th className="py-2" />
             </tr>
           </thead>

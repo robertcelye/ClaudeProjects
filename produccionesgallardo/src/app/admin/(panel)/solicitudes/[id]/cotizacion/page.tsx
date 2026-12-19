@@ -49,7 +49,7 @@ export default async function CotizacionPrint({ params }: PageProps<"/admin/soli
       </table>
       {r.quoteNotes && <p className="mt-6 rounded bg-slate-50 p-3 text-sm whitespace-pre-line">{r.quoteNotes}</p>}
       <p className="mt-8 text-xs text-slate-500">Cotización tentativa sujeta a disponibilidad de inventario a la fecha de confirmación. El evento se confirma con el pago del anticipo.</p>
-      <div className="mt-6 text-center"><PrintButton label="🖨️ Imprimir / Guardar PDF" className="btn-dark" /></div>
+      <div className="mt-6 text-center"><PrintButton label="Imprimir / Guardar PDF" className="btn-dark" /></div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { CATEGORIES, type Category } from "@/lib/constants";
 import { getSettings } from "@/lib/settings";
 import { PrintButton } from "@/components/PrintButton";
+import { LogoMark } from "@/components/Logo";
 
 export default async function FichaPage({ params }: PageProps<"/catalogo/ficha/[id]">) {
   const { id } = await params;
@@ -13,9 +14,9 @@ export default async function FichaPage({ params }: PageProps<"/catalogo/ficha/[
       <div className="flex items-start justify-between border-b-4 border-amber-400 pb-4">
         <div>
           <p className="text-xs font-bold tracking-widest text-amber-600 uppercase">Ficha técnica · {CATEGORIES[a.category as Category]?.label}</p>
-          <h1 className="mt-1 text-3xl font-black">{a.name}</h1>
+          <h1 className="mt-1 font-display text-3xl font-bold">{a.name}</h1>
         </div>
-        <p className="text-right text-sm font-black">{s.companyName.toUpperCase()}</p>
+        <div className="flex items-center gap-2 text-right font-display text-sm font-bold"><LogoMark className="h-7 w-7" />{s.companyName}</div>
       </div>
       <p className="mt-6">{a.description}</p>
       <h2 className="mt-8 text-sm font-bold tracking-wider text-amber-700 uppercase">Especificaciones</h2>
@@ -41,7 +42,7 @@ export default async function FichaPage({ params }: PageProps<"/catalogo/ficha/[
         Equipo propio de {s.companyName} · WhatsApp {s.businessWhatsapp} · {s.contactEmail}
       </p>
       <div className="mt-6 text-center">
-        <PrintButton label="⬇ Descargar / imprimir PDF" />
+        <PrintButton label="Descargar / imprimir PDF" />
       </div>
     </div>
   );

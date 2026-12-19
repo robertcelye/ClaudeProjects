@@ -32,7 +32,7 @@ export default async function CrmPage() {
   }));
   return (
     <>
-      <PageHeader title="CRM de solicitudes" subtitle="Pipeline comercial: mueve cada solicitud según su avance." />
+      <PageHeader eyebrow="Comercial" title="CRM de solicitudes" subtitle="Pipeline comercial: mueve cada solicitud según su avance." />
       <Kanban initial={cards} />
     </>
   );

@@ -7,7 +7,8 @@ import { addHours, fmtDateTime, fmtMoney, toLocalInput } from "@/lib/dates";
 import { checkAvailability, operationalStock, reservedUnits } from "@/lib/availability";
 import { blockFor, loadAssets, loadReservations } from "@/lib/inventory";
 import { waLink } from "@/lib/phone";
-import { PageHeader, StatusBadge } from "@/components/admin";
+import { PageHeader, StatusBadge, TONES } from "@/components/admin";
+import { ArrowLeft, Bot, CalendarClock, CalendarDays, Calculator, Check, ExternalLink, History, Lock, Package, UserRound, X } from "lucide-react";
 import { Appointments, Conversation, DetailsForm, NoteForm, QuoteBuilder, StatusControl } from "./Panels";
 
 /** Próxima hora en punto, mañana. */
@@ -56,8 +57,8 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
 
   return (
     <>
-      <PageHeader title={r.client.name} subtitle={`Ticket ${r.ticket} · recibido ${fmtDateTime(r.createdAt)}`}>
-        <Link href="/admin/crm" className="btn-ghost">← Pipeline</Link>
+      <PageHeader eyebrow={`Ticket ${r.ticket}`} title={r.client.name} subtitle={`Recibido ${fmtDateTime(r.createdAt)}`}>
+        <Link href="/admin/crm" className="btn-ghost"><ArrowLeft className="h-4 w-4" /> Pipeline</Link>
       </PageHeader>
 
       <div className="grid gap-6 xl:grid-cols-[2fr_3fr]">
@@ -65,12 +66,12 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
           {/* Ficha del prospecto */}
           <section className="card p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
-              <h2 className="font-bold">Ficha del prospecto</h2>
+              <h2 className="flex items-center gap-2.5 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.sky}`}><UserRound className="h-4 w-4" /></span>Ficha del prospecto</h2>
               {canCrm ? <StatusControl id={r.id} status={r.status} /> : <StatusBadge status={r.status} />}
             </div>
             <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-slate-500">WhatsApp</dt>
-              <dd><a className="font-semibold text-emerald-700 hover:underline" href={waLink(r.client.whatsapp)} target="_blank" rel="noreferrer">{r.client.whatsapp} ↗</a></dd>
+              <dd><a className="font-semibold text-emerald-700 hover:underline" href={waLink(r.client.whatsapp)} target="_blank" rel="noreferrer">{r.client.whatsapp} <ExternalLink className="inline h-3.5 w-3.5" /></a></dd>
               <dt className="text-slate-500">Correo</dt>
               <dd><a className="hover:underline" href={`mailto:${r.client.email}`}>{r.client.email}</a></dd>
               <dt className="text-slate-500">Cliente</dt>
@@ -92,7 +93,7 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
 
           {/* Datos del evento */}
           <section className="card p-5">
-            <h2 className="font-bold">Evento</h2>
+            <h2 className="flex items-center gap-2.5 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.violet}`}><CalendarDays className="h-4 w-4" /></span>Evento</h2>
             <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
               <dt className="text-slate-500">Tipo</dt><dd>{EVENT_TYPES[r.eventType as keyof typeof EVENT_TYPES]}</dd>
               <dt className="text-slate-500">Ubicación</dt><dd>{r.canton}, {r.province} <span className="text-slate-400">({LOCATION_TYPES[r.locationType as keyof typeof LOCATION_TYPES]})</span></dd>
@@ -103,7 +104,7 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
               <dd>
                 {fmtDateTime(block.start)} → {fmtDateTime(block.end)}
                 <span className="block text-xs text-slate-500">
-                  Incluye {block.transferHours} h de traslado (ida y vuelta) y desmontaje. {r.blockStart ? "✔ Inventario bloqueado" : "Se bloqueará al confirmar."}
+                  Incluye {block.transferHours} h de traslado (ida y vuelta) y desmontaje. {r.blockStart ? <span className="inline-flex items-center gap-1 font-semibold text-emerald-700"><Lock className="h-3 w-3" /> Inventario bloqueado</span> : "Se bloqueará al confirmar."}
                 </span>
               </dd>
             </dl>
@@ -129,11 +130,11 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
 
           {/* Desglose técnico vs disponibilidad */}
           <section className="card p-5">
-            <h2 className="font-bold">Desglose técnico solicitado vs. bodega</h2>
-            <p className="text-xs text-slate-500">Disponibilidad real calculada para el bloqueo logístico de esta fecha.</p>
+            <h2 className="flex items-center gap-2.5 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.amber}`}><Package className="h-4 w-4" /></span>Desglose técnico solicitado vs. bodega</h2>
+            <p className="mt-1 text-xs text-slate-500">Disponibilidad real calculada para el bloqueo logístico de esta fecha.</p>
             <div className="overflow-x-auto"><table className="mt-3 w-full min-w-[420px] text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-left text-xs text-slate-500 uppercase">
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
                   <th className="py-2 pr-2">Equipo</th><th className="px-2 py-2 text-right">Pide</th><th className="px-2 py-2 text-right" title="Stock operativo">Oper.</th><th className="px-2 py-2 text-right" title="Reservado por otros eventos">Reserv.</th><th className="py-2 pl-2 text-right">Disp.</th>
                 </tr>
               </thead>
@@ -141,10 +142,10 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
                 {availability.map((l) => (
                   <tr key={l.assetId} className="border-b border-slate-100">
                     <td className="py-2 pr-2">{l.name}</td>
-                    <td className="py-2 text-right font-semibold">{l.requested}</td>
-                    <td className="py-2 text-right">{l.operational}</td>
-                    <td className="py-2 text-right">{l.reserved}</td>
-                    <td className={`py-2 text-right font-bold ${l.ok ? "text-emerald-700" : "text-red-600"}`}>{l.available} {l.ok ? "✔" : "✖"}</td>
+                    <td className="px-2 py-2 text-right font-semibold">{l.requested}</td>
+                    <td className="px-2 py-2 text-right">{l.operational}</td>
+                    <td className="px-2 py-2 text-right">{l.reserved}</td>
+                    <td className={`py-2 pl-2 text-right font-bold whitespace-nowrap ${l.ok ? "text-emerald-700" : "text-red-600"}`}><span className="inline-flex items-center gap-1">{l.available} {l.ok ? <Check className="h-3.5 w-3.5" /> : <X className="h-3.5 w-3.5" />}</span></td>
                   </tr>
                 ))}
               </tbody>
@@ -158,7 +159,7 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-3 font-bold">Citas</h2>
+            <h2 className="flex items-center gap-2.5 mb-4 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.blue}`}><CalendarClock className="h-4 w-4" /></span>Citas</h2>
             {canCrm ? (
               <Appointments
                 id={r.id}
@@ -173,7 +174,7 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
 
         <div className="space-y-6">
           <section className="card p-5">
-            <h2 className="mb-3 font-bold">Transcripción / log de IA (WhatsApp)</h2>
+            <h2 className="flex items-center gap-2.5 mb-4 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.indigo}`}><Bot className="h-4 w-4" /></span>Transcripción / log de IA (WhatsApp)</h2>
             <Conversation
               id={r.id}
               aiActive={r.aiActive}
@@ -185,14 +186,14 @@ export default async function SolicitudPage({ params }: PageProps<"/admin/solici
 
           <section className="card p-5">
             <div className="mb-3 flex items-baseline justify-between">
-              <h2 className="font-bold">Generador de presupuesto rápido</h2>
+              <h2 className="flex items-center gap-2.5 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.emerald}`}><Calculator className="h-4 w-4" /></span>Generador de presupuesto rápido</h2>
               {r.quoteTotal != null && <span className="text-sm text-slate-500">Guardado: <strong>{fmtMoney(r.quoteTotal)}</strong> + IVA</span>}
             </div>
             <QuoteBuilder id={r.id} assets={quoteAssets} initial={initialQuote} notes={r.quoteNotes} canEdit={can(user.role, "presupuesto")} />
           </section>
 
           <section className="card p-5">
-            <h2 className="mb-3 font-bold">Historial</h2>
+            <h2 className="flex items-center gap-2.5 mb-4 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.slate}`}><History className="h-4 w-4" /></span>Historial</h2>
             <NoteForm id={r.id} />
             <ol className="mt-4 space-y-3 border-l-2 border-slate-200 pl-4">
               {r.activities.map((a) => (

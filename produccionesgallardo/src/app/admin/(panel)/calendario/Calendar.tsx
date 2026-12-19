@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ArrowRight, CalendarRange, ChevronLeft, ChevronRight, Clock, Filter, X } from "lucide-react";
 
 export interface CalEvent {
   id: string;
@@ -22,11 +23,11 @@ const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 const startOfWeek = (d: Date) => addDays(d, -((d.getUTCDay() + 6) % 7)); // lunes
 const hhmm = (d: Date) => d.toISOString().slice(11, 16);
 
-const KIND: Record<CalEvent["kind"], { label: string; cls: string; bar: string }> = {
-  cita: { label: "Cita de negociación", cls: "bg-blue-600 text-white", bar: "bg-blue-600" },
-  montaje: { label: "Montaje / traslado", cls: "bg-orange-400 text-white", bar: "bg-orange-400" },
-  evento: { label: "Evento confirmado", cls: "bg-red-600 text-white", bar: "bg-red-600" },
-  desmontaje: { label: "Desmontaje / retorno", cls: "bg-orange-300 text-orange-950", bar: "bg-orange-300" },
+const KIND: Record<CalEvent["kind"], { label: string; cls: string; bar: string; badge: string }> = {
+  cita: { label: "Cita de negociación", cls: "border-l-blue-600 bg-blue-50 text-blue-900 hover:bg-blue-100", bar: "bg-blue-600", badge: "bg-blue-50 text-blue-700 ring-blue-600/20" },
+  montaje: { label: "Montaje / traslado", cls: "border-l-orange-500 bg-orange-50 text-orange-900 hover:bg-orange-100", bar: "bg-orange-500", badge: "bg-orange-50 text-orange-700 ring-orange-600/20" },
+  evento: { label: "Evento confirmado", cls: "border-l-red-600 bg-red-50 text-red-900 hover:bg-red-100", bar: "bg-red-600", badge: "bg-red-50 text-red-700 ring-red-600/20" },
+  desmontaje: { label: "Desmontaje / retorno", cls: "border-l-amber-400 bg-amber-50 text-amber-900 hover:bg-amber-100", bar: "bg-amber-400", badge: "bg-amber-50 text-amber-800 ring-amber-600/20" },
 };
 
 const FILTERS = [
@@ -73,7 +74,7 @@ export function Calendar({ events, today }: { events: CalEvent[]; today: string 
       key={ev.id}
       onClick={() => setSelected(ev)}
       title={`${KIND[ev.kind].label}: ${ev.title}`}
-      className={`block w-full truncate rounded px-1.5 py-0.5 text-left text-[11px] font-medium ${KIND[ev.kind].cls}`}
+      className={`block w-full truncate rounded border-l-[3px] px-1.5 py-0.5 text-left text-[11px] font-medium transition ${KIND[ev.kind].cls}`}
     >
       {!compact && ev.kind === "cita" && `${hhmm(D(ev.start))} `}
       {ev.title}
@@ -110,7 +111,7 @@ export function Calendar({ events, today }: { events: CalEvent[]; today: string 
                   <button
                     key={ev.id}
                     onClick={() => setSelected(ev)}
-                    className={`absolute overflow-hidden rounded-md px-1.5 py-1 text-left text-[11px] leading-tight shadow-sm ${KIND[ev.kind].cls}`}
+                    className={`absolute overflow-hidden rounded-md border-l-[3px] px-1.5 py-1 text-left text-[11px] leading-tight ring-1 ring-white transition ${KIND[ev.kind].cls}`}
                     style={{ top: top * HOUR_PX, height: Math.max(18, (bottom - top) * HOUR_PX - 2), left: `${((i % cols) / cols) * 100}%`, width: `${100 / cols}%` }}
                   >
                     <strong className="block truncate">{ev.title}</strong>
@@ -131,21 +132,21 @@ export function Calendar({ events, today }: { events: CalEvent[]; today: string 
     const gridStart = startOfWeek(first);
     const days = Array.from({ length: 42 }, (_, i) => addDays(gridStart, i));
     body = (
-      <div className="grid grid-cols-7 overflow-hidden rounded-lg border border-slate-200 bg-slate-200 gap-px">
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200">
         {WD.map((w) => (
-          <div key={w} className="bg-slate-50 p-2 text-center text-xs font-semibold text-slate-500">{w}</div>
+          <div key={w} className="bg-slate-50 px-2 py-2.5 text-center text-[11px] font-semibold tracking-wider text-slate-500 uppercase">{w}</div>
         ))}
         {days.map((d) => {
           const evs = onDay(d);
           const inMonth = d.getUTCMonth() === cursor.getUTCMonth();
           return (
-            <div key={key(d)} className={`min-h-24 space-y-0.5 bg-white p-1 sm:min-h-28 ${inMonth ? "" : "bg-slate-50 opacity-50"}`}>
+            <div key={key(d)} className={`min-h-24 space-y-0.5 p-1.5 sm:min-h-28 ${inMonth ? "bg-white" : "bg-slate-50/80 [&>*]:opacity-50"}`}>
               <button
                 onClick={() => {
                   setCursor(d);
                   setView("dia");
                 }}
-                className={`mb-0.5 flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold hover:bg-slate-100 ${key(d) === today ? "bg-amber-500 text-white" : "text-slate-600"}`}
+                className={`mb-0.5 flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold ${key(d) === today ? "bg-amber-500 text-white hover:bg-amber-600" : "text-slate-600 hover:bg-slate-100"}`}
               >
                 {d.getUTCDate()}
               </button>
@@ -168,29 +169,29 @@ export function Calendar({ events, today }: { events: CalEvent[]; today: string 
   }
 
   return (
-    <div className="card p-4">
+    <div className="card p-4 sm:p-5">
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-1">
-          <button onClick={() => move(-1)} className="btn-ghost px-3 py-1.5" aria-label="Anterior">‹</button>
-          <button onClick={() => setCursor(D(today))} className="btn-ghost px-3 py-1.5">Hoy</button>
-          <button onClick={() => move(1)} className="btn-ghost px-3 py-1.5" aria-label="Siguiente">›</button>
+        <div className="flex items-center rounded-lg border border-slate-300 bg-white shadow-sm">
+          <button onClick={() => move(-1)} className="px-2.5 py-2 text-slate-600 hover:bg-slate-50" aria-label="Anterior"><ChevronLeft className="h-4 w-4" /></button>
+          <button onClick={() => setCursor(D(today))} className="border-x border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50">Hoy</button>
+          <button onClick={() => move(1)} className="px-2.5 py-2 text-slate-600 hover:bg-slate-50" aria-label="Siguiente"><ChevronRight className="h-4 w-4" /></button>
         </div>
-        <h2 className="text-lg font-bold capitalize">{title}</h2>
-        <div className="ml-auto flex overflow-hidden rounded-lg border border-slate-300 text-sm">
+        <h2 className="flex items-center gap-2 font-display text-lg font-bold capitalize text-slate-900"><CalendarRange className="h-5 w-5 text-slate-400" />{title}</h2>
+        <div className="ml-auto flex rounded-lg bg-slate-100 p-1 text-sm">
           {(["mes", "semana", "dia"] as const).map((v) => (
-            <button key={v} onClick={() => setView(v)} className={`px-3 py-1.5 font-semibold capitalize ${view === v ? "bg-slate-900 text-white" : "bg-white text-slate-600 hover:bg-slate-50"}`}>
+            <button key={v} onClick={() => setView(v)} className={`rounded-md px-3 py-1 font-semibold capitalize transition ${view === v ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800"}`}>
               {v === "dia" ? "Día" : v}
             </button>
           ))}
         </div>
       </div>
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <span className="text-xs font-semibold text-slate-500 uppercase">Filtro de disponibilidad:</span>
+      <div className="mb-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+        <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-500"><Filter className="h-3.5 w-3.5" /> Disponibilidad:</span>
         {FILTERS.map((f) => (
           <button
             key={f.key}
             onClick={() => setFilter(f.key)}
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${filter === f.key ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200"}`}
+            className={`rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset transition ${filter === f.key ? "bg-slate-900 text-white ring-slate-900" : "bg-white text-slate-600 ring-slate-200 hover:ring-slate-300"}`}
           >
             {f.label}
           </button>
@@ -204,18 +205,20 @@ export function Calendar({ events, today }: { events: CalEvent[]; today: string 
       {body}
 
       {selected && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={() => setSelected(null)}>
-          <div className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
-            <span className={`chip ${KIND[selected.kind].cls}`}>{KIND[selected.kind].label}</span>
-            <h3 className="mt-2 text-lg font-bold">{selected.title}</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-sm" onClick={() => setSelected(null)}>
+          <div className="relative w-full max-w-md animate-rise rounded-2xl bg-white p-6 shadow-2xl" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
+            <button onClick={() => setSelected(null)} className="absolute top-4 right-4 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Cerrar"><X className="h-4 w-4" /></button>
+            <span className={`chip ring-1 ring-inset ${KIND[selected.kind].badge}`}><span className={`h-1.5 w-1.5 rounded-full ${KIND[selected.kind].bar}`} />{KIND[selected.kind].label}</span>
+            <h3 className="mt-3 font-display text-xl font-bold text-slate-900">{selected.title}</h3>
             <p className="text-sm text-slate-500">{selected.subtitle}</p>
-            <p className="mt-3 text-sm">
-              {selected.start.replace("T", " ")} → {selected.end.replace("T", " ")}
+            <p className="mt-4 flex items-center gap-2 rounded-lg bg-slate-50 px-3 py-2 font-mono text-sm text-slate-700">
+              <Clock className="h-4 w-4 text-slate-400" />
+              {selected.start.replace("T", " ")} <ArrowRight className="h-3.5 w-3.5 text-slate-400" /> {selected.end.replace("T", " ")}
             </p>
-            {selected.detail && <p className="mt-3 text-sm whitespace-pre-line text-slate-600">{selected.detail}</p>}
-            <div className="mt-5 flex justify-end gap-2">
+            {selected.detail && <p className="mt-4 text-sm leading-relaxed whitespace-pre-line text-slate-600">{selected.detail}</p>}
+            <div className="mt-6 flex justify-end gap-2">
               <button onClick={() => setSelected(null)} className="btn-ghost">Cerrar</button>
-              <Link href={selected.href} className="btn-dark">Ver expediente</Link>
+              <Link href={selected.href} className="btn-dark">Ver expediente <ArrowRight className="h-4 w-4" /></Link>
             </div>
           </div>
         </div>

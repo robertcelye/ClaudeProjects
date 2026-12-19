@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { MapPin, Package, Plus, Truck } from "lucide-react";
 import { CATEGORIES, CATEGORY_KEYS, type Category } from "@/lib/constants";
+import { TONES } from "@/components/admin";
 import { deleteTransferRule, saveAsset, saveTransferRule, toggleAsset, type ActionResult } from "../actions";
 
 export interface AssetRow {
@@ -62,19 +64,19 @@ export function AssetTable({ assets, canEdit }: { assets: AssetRow[]; canEdit: b
   return (
     <section className="card">
       <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 p-4">
-        <h2 className="mr-auto font-bold">Listado de activos</h2>
+        <h2 className="mr-auto flex items-center gap-2.5 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.amber}`}><Package className="h-4 w-4" /></span>Listado de activos</h2>
         <select value={cat} onChange={(e) => setCat(e.target.value)} className="input w-auto py-1.5" aria-label="Categoría">
           <option value="TODOS">Todas las categorías</option>
           {CATEGORY_KEYS.map((k) => <option key={k} value={k}>{CATEGORIES[k].label}</option>)}
         </select>
         <label className="flex items-center gap-1.5 text-sm text-slate-600"><input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} /> Ver desactivados</label>
-        {canEdit && <button onClick={() => setEditing({ ...EMPTY })} className="btn-dark py-1.5">+ Nuevo activo</button>}
+        {canEdit && <button onClick={() => setEditing({ ...EMPTY })} className="btn-dark py-1.5"><Plus className="h-4 w-4" /> Nuevo activo</button>}
       </div>
       {msg && <p className={`px-4 pt-3 text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[760px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-xs text-slate-500 uppercase">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               <th className="px-4 py-2">Nombre</th>
               <th className="px-4 py-2">Categoría</th>
               <th className="px-4 py-2 text-right">Stock total</th>
@@ -161,23 +163,23 @@ export function TransferRules({ rules, canEdit }: { rules: RuleRow[]; canEdit: b
     <section className="card">
       <div className="flex items-center justify-between border-b border-slate-100 p-4">
         <div>
-          <h2 className="font-bold">Reglas de traslado</h2>
+          <h2 className="flex items-center gap-2.5 font-semibold text-slate-900"><span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg ${TONES.blue}`}><Truck className="h-4 w-4" /></span>Reglas de traslado</h2>
           <p className="text-xs text-slate-500">Horas adicionales de bloqueo (antes y después del evento) por flete y desmontaje según destino.</p>
         </div>
-        {canEdit && <button onClick={() => setEditing({ canton: "", province: "El Oro", extraHours: 0, note: "", lat: null, lng: null, covered: true })} className="btn-dark py-1.5">+ Regla</button>}
+        {canEdit && <button onClick={() => setEditing({ canton: "", province: "El Oro", extraHours: 0, note: "", lat: null, lng: null, covered: true })} className="btn-dark py-1.5"><Plus className="h-4 w-4" /> Regla</button>}
       </div>
       {msg && <p className={`px-4 pt-3 text-sm ${msg.ok ? "text-emerald-700" : "text-red-600"}`}>{msg.text}</p>}
       <div className="overflow-x-auto">
         <table className="w-full min-w-[560px] text-sm">
           <thead>
-            <tr className="border-b border-slate-200 text-left text-xs text-slate-500 uppercase">
+            <tr className="border-b border-slate-200 bg-slate-50/80 text-left text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
               <th className="px-4 py-2">Cantón / destino</th><th className="px-4 py-2">Provincia</th><th className="px-4 py-2 text-right">Horas extra</th><th className="px-4 py-2">Nota</th><th className="px-4 py-2" />
             </tr>
           </thead>
           <tbody>
             {rules.map((r) => (
               <tr key={r.id} className="border-b border-slate-100">
-                <td className="px-4 py-2 font-medium">{r.canton} {r.covered && r.lat != null && <span title="Aparece en el mapa de cobertura">📍</span>}</td>
+                <td className="px-4 py-2 font-medium">{r.canton} {r.covered && r.lat != null && <MapPin className="inline h-3.5 w-3.5 text-amber-500" aria-label="Aparece en el mapa de cobertura" />}</td>
                 <td className="px-4 py-2">{r.province}</td>
                 <td className="px-4 py-2 text-right font-bold">+{r.extraHours} h</td>
                 <td className="px-4 py-2 text-xs text-slate-500">{r.note}</td>

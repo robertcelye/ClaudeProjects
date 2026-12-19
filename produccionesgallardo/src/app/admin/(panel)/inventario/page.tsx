@@ -24,7 +24,7 @@ export default async function InventarioPage() {
   const canEdit = can(user.role, "inventarioEditar");
   return (
     <>
-      <PageHeader title="Inventario y activos propios" subtitle="Alimenta el validador de disponibilidad. Stock operativo = stock total − unidades en mantenimiento." />
+      <PageHeader eyebrow="Logística" title="Inventario y activos propios" subtitle="Alimenta el validador de disponibilidad. Stock operativo = stock total − unidades en mantenimiento." />
       <div className="space-y-6">
         <AssetTable
           canEdit={canEdit}

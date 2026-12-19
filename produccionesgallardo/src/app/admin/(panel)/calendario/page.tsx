@@ -32,7 +32,7 @@ export default async function CalendarioPage() {
       end: toLocalInput(a.end),
       kind: "cita",
       categories: [],
-      detail: [a.location, a.notes, a.status === "REALIZADA" ? "✔ Realizada" : ""].filter(Boolean).join("\n"),
+      detail: [a.location, a.notes, a.status === "REALIZADA" ? "Estado: realizada" : ""].filter(Boolean).join("\n"),
       href: `/admin/solicitudes/${a.requestId}`,
     });
   }
@@ -54,7 +54,7 @@ export default async function CalendarioPage() {
 
   return (
     <>
-      <PageHeader title="Calendario maestro" subtitle="Citas de negociación (azul) y bloqueos logísticos de eventos confirmados (rojo/naranja), incluyendo montaje, traslado y desmontaje." />
+      <PageHeader eyebrow="Agenda" title="Calendario maestro" subtitle="Citas de negociación (azul) y bloqueos logísticos de eventos confirmados (rojo/naranja), incluyendo montaje, traslado y desmontaje." />
       <Calendar events={events} today={dayKey(now)} />
     </>
   );
